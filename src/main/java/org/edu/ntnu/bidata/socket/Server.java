@@ -1,64 +1,37 @@
 package org.edu.ntnu.bidata.socket;
 
-import java.io.*;
-import java.net.*;
+import java.util.*;
 
-public class Server {
+public class Server implements CommandProcessor {
     private final SmartTV tv;
+    private final Map<String, CommandHandler> handlers = new HashMap<>();
 
-    public Server(int channelCount, int port) throws IOException {
+    public Server(int channelCount, TVServerTransport transport) throws Exception {
         tv = new SmartTV(channelCount);
-        try (ServerSocket serverSocket = new ServerSocket(port)) {
-            while (true) {
-                Socket clientSocket = serverSocket.accept();
-                handleClient(clientSocket);
-            }
-        }
+        registerHandlers();
+        transport.start(this);
     }
 
-    private void handleClient(Socket clientSocket) {
-        try (
-            BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)
-        ) {
-            String command;
-            while ((command = in.readLine()) != null) {
-                String response = processCommand(command.trim());
-                out.println(response);
+    private void registerHandlers() {
+        handlers.put("TURN ON", cmd -> { tv.turnOn(); return "TV turned ON"; });
+        handlers.put("TURN OFF", cmd -> { tv.turnOff(); return "TV turned OFF"; });
+        handlers.put("IS ON", cmd -> tv.isOn() ? "ON" : "OFF");
+        handlers.put("GET CHANNEL COUNT", cmd -> String.valueOf(tv.getChannelCount()));
+        handlers.put("GET CURRENT CHANNEL", cmd -> String.valueOf(tv.getCurrentChannel()));
+        handlers.put("SET CHANNEL", cmd -> {
+            try {
+                int channel = Integer.parseInt(cmd.split(" ")[2]);
+                return tv.setChannel(channel) ? "Channel set to " + channel : "Invalid channel or TV is OFF";
+            } catch (Exception e) {
+                return "Invalid channel number";
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        });
     }
 
-    private String processCommand(String command) {
-        switch (command.toUpperCase()) {
-            case "TURN ON":
-                tv.turnOn();
-                return "TV turned ON";
-            case "TURN OFF":
-                tv.turnOff();
-                return "TV turned OFF";
-            case "IS ON":
-                return tv.isOn() ? "ON" : "OFF";
-            case "GET CHANNEL COUNT":
-                return String.valueOf(tv.getChannelCount());
-            case "GET CURRENT CHANNEL":
-                return String.valueOf(tv.getCurrentChannel());
-            default:
-                if (command.startsWith("SET CHANNEL ")) {
-                    try {
-                        int channel = Integer.parseInt(command.substring(12));
-                        if (tv.setChannel(channel)) {
-                            return "Channel set to " + channel;
-                        } else {
-                            return "Invalid channel or TV is OFF";
-                        }
-                    } catch (NumberFormatException e) {
-                        return "Invalid channel number";
-                    }
-                }
-                return "Unknown command";
-        }
+    @Override
+    public String process(String command) {
+        String key = command.startsWith("SET CHANNEL") ? "SET CHANNEL" : command.toUpperCase();
+        CommandHandler handler = handlers.get(key);
+        return handler != null ? handler.handle(command) : "Unknown command";
     }
 }

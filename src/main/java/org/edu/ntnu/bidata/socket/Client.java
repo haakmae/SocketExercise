@@ -4,19 +4,28 @@ import java.io.*;
 import java.net.*;
 
 public class Client {
-  private final String host;
-  private final int port;
-  private Socket socket;
-  private BufferedReader in;
-  private PrintWriter out;
+    private final Socket socket;
+    private final BufferedReader in;
+    private final PrintWriter out;
 
-  public Client(String host, int port) throws IOException {
-    this.host = host;
-    this.port = port;
-    connect();
-  }
+    public Client(String host, int port) throws IOException {
+        this.socket = new Socket(host, port);
+        this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        this.out = new PrintWriter(socket.getOutputStream(), true);
+    }
 
-  private void connect() throws IOException {
-    socket = new Socket(host, port);
+    public String sendCommand(String command) throws IOException {
+        out.println(command);
+        return in.readLine();
+    }
+
+  public void close() {
+      try {
+          if (in != null) in.close();
+          if (out != null) out.close();
+          if (socket != null && !socket.isClosed()) socket.close();
+      } catch (IOException e) {
+          // Handle exception or log as needed
+      }
   }
 }
