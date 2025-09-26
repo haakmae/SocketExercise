@@ -16,9 +16,16 @@ public class Server implements CommandProcessor {
         handlers.put("TURN ON", cmd -> { tv.turnOn(); return "TV turned ON"; });
         handlers.put("TURN OFF", cmd -> { tv.turnOff(); return "TV turned OFF"; });
         handlers.put("IS ON", cmd -> tv.isOn() ? "ON" : "OFF");
-        handlers.put("GET CHANNEL COUNT", cmd -> String.valueOf(tv.getChannelCount()));
-        handlers.put("GET CURRENT CHANNEL", cmd -> String.valueOf(tv.getCurrentChannel()));
+        handlers.put("GET CHANNEL COUNT", cmd -> {
+            if (!tv.isOn()) return "Invalid channel or TV is OFF";
+            return String.valueOf(tv.getChannelCount());
+        });
+        handlers.put("GET CURRENT CHANNEL", cmd -> {
+            if (!tv.isOn()) return "Invalid channel or TV is OFF";
+            return String.valueOf(tv.getCurrentChannel());
+        });
         handlers.put("SET CHANNEL", cmd -> {
+            if (!tv.isOn()) return "Invalid channel or TV is OFF";
             try {
                 int channel = Integer.parseInt(cmd.split(" ")[2]);
                 return tv.setChannel(channel) ? "Channel set to " + channel : "Invalid channel or TV is OFF";
