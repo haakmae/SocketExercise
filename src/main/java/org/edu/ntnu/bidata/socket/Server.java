@@ -33,6 +33,23 @@ public class Server implements CommandProcessor {
                 return "Invalid channel number";
             }
         });
+        handlers.put("CHANNEL UP", cmd -> {
+            if (!tv.isOn()) return "Invalid channel or TV is OFF";
+            int current = tv.getCurrentChannel();
+            int max = tv.getChannelCount();
+            int next = current == max ? 1 : current + 1;
+            tv.setChannel(next);
+            return "Channel set to " + next;
+        });
+
+        handlers.put("CHANNEL DOWN", cmd -> {
+            if (!tv.isOn()) return "Invalid channel or TV is OFF";
+            int current = tv.getCurrentChannel();
+            int max = tv.getChannelCount();
+            int next = current == 1 ? max : current - 1;
+            tv.setChannel(next);
+            return "Channel set to " + next;
+        });
     }
 
     @Override
