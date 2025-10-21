@@ -9,11 +9,12 @@ public class TVApp {
             TVServerTransport transport = new TcpServerTransport(port);
             Server server = new Server(channelCount, transport);
 
-            // Display current channel every 2 seconds
-            while (true) {
-                System.out.println("Current channel: " + server.getSmartTVLogic().getChannel());
-                Thread.sleep(2000);
-            }
+//            // Display current channel every 2 seconds
+//            while (true) {
+//                System.out.println("Current channel: " + server.getSmartTVLogic().getChannel());
+//                Thread.sleep(2000);
+//            }
+            System.out.println("TV server started on port " + port);
         } catch (Exception e) {
             e.printStackTrace();
         }
