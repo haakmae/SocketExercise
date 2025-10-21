@@ -1,0 +1,7 @@
+Starting the TVApp.java (must be started first)
+
+java -cp target/classes org.edu.ntnu.bidata.socket.TVApp "portnumber"
+
+Starting the client RemoteApp
+
+java -cp target/classes org.edu.ntnu.bidata.socket.RemoteApp localhost "portnumber"
