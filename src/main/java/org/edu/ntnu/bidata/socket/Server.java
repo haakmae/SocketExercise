@@ -20,10 +20,7 @@ public class Server implements CommandProcessor {
             if (!tvLogic.isOn()) return "Invalid channel or TV is OFF";
             return String.valueOf(tvLogic.getNumberOfChannels());
         });
-//        handlers.put("GET CURRENT CHANNEL", cmd -> {
-//            if (!tvLogic.isOn()) return "Invalid channel or TV is OFF";
-//            return String.valueOf(tvLogic.getChannel());
-//        });
+
         handlers.put("GET CURRENT CHANNEL", cmd -> {
             if (!tvLogic.isOn()) return "Invalid channel or TV is OFF";
             int channel = tvLogic.getChannel();
